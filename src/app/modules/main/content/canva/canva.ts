@@ -558,7 +558,12 @@ export class Canva implements OnInit {
       }
     }
 
-    const imageUrls = currentFiles.map((f) => f.url);
+    const googleRefreshToken = this.session.getGoogleRefreshToken() || undefined;
+
+    const imageUrls = currentFiles.map((f) => {
+      // If image is from Drive, use uc?id= URL so backend can extract ID for proxying
+      return f.source === 'drive' ? `https://drive.google.com/uc?id=${f.id}` : f.url;
+    });
     const SLIDES_TOTAL = 35;
 
     // Define Jobs to Create
@@ -576,7 +581,7 @@ export class Canva implements OnInit {
       currentFiles.forEach((file, i) => {
         jobsConfig.push({
           name: `${file.name || `Imagen ${i + 1}`}`,
-          imageUrl: file.url,
+          imageUrl: file.source === 'drive' ? `https://drive.google.com/uc?id=${file.id}` : file.url,
           isFolderTask: true,
         });
       });
@@ -625,11 +630,11 @@ export class Canva implements OnInit {
         let result;
         if (job.isFolderTask && job.imageUrl) {
           result = await firstValueFrom(
-            this.backend.generateFolderDesign(canvaToken, job.imageUrl),
+            this.backend.generateFolderDesign(canvaToken, job.imageUrl, googleRefreshToken),
           );
         } else if (job.patron) {
           result = await firstValueFrom(
-            this.backend.generateDesigns(canvaToken, imageUrls, job.patron),
+            this.backend.generateDesigns(canvaToken, imageUrls, job.patron, googleRefreshToken),
           );
         } else {
           continue;

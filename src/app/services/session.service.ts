@@ -176,6 +176,11 @@ export class SessionService implements OnDestroy {
     return this._session()?.googleToken || null;
   }
 
+  getGoogleRefreshToken(): string | null {
+    this.syncFromLocalStorage();
+    return this._session()?.googleRefreshToken || null;
+  }
+
   getCanvaToken(): string | null {
     this.syncFromLocalStorage();
     return this._session()?.canvaToken || null;

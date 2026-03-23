@@ -112,20 +112,29 @@ export class BackendService {
     });
   }
 
-  generateDesigns(token: string, imageUrls: string[], patron: number[]): Observable<any> {
+  generateDesigns(
+    token: string,
+    imageUrls: string[],
+    patron: number[],
+    googleRefreshToken?: string,
+  ): Observable<any> {
     return this.http.post(
       `${this.apiUrl}/canva/generate`,
-      { imageUrls, patron },
+      { imageUrls, patron, googleRefreshToken },
       {
         headers: { Authorization: `Bearer ${token}` },
       },
     );
   }
 
-  generateFolderDesign(token: string, imageUrl: string): Observable<any> {
+  generateFolderDesign(
+    token: string,
+    imageUrl: string,
+    googleRefreshToken?: string,
+  ): Observable<any> {
     return this.http.post(
       `${this.apiUrl}/canva/generate-folder`,
-      { imageUrl },
+      { imageUrl, googleRefreshToken },
       {
         headers: { Authorization: `Bearer ${token}` },
       },
